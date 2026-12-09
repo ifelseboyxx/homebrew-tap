@@ -1,0 +1,142 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  verify:
+    name: Verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - macos-latest
+          - ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configure Homebrew PATH
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+            echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+            echo "/home/linuxbrew/.linuxbrew/sbin" >> "$GITHUB_PATH"
+          elif [ -x /opt/homebrew/bin/brew ]; then
+            echo "/opt/homebrew/bin" >> "$GITHUB_PATH"
+            echo "/opt/homebrew/sbin" >> "$GITHUB_PATH"
+          fi
+
+      - name: Run guardrail tests and static checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby tests/verify_test.rb
+          ruby scripts/verify.rb --no-brew
+
+      - name: Stage local tap and run brew style + strict audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          BREW_REPO="$(brew --repository)"
+          if [ -z "$BREW_REPO" ] || [[ "$BREW_REPO" != /* ]] || [ ! -d "$BREW_REPO" ]; then
+            echo "Invalid Homebrew repository path: '${BREW_REPO:-empty}'." >&2
+            exit 1
+          fi
+          TAP_DIR="${BREW_REPO}/Library/Taps/ifelseboyxx/homebrew-tap"
+          if [[ "$TAP_DIR" != */Library/Taps/ifelseboyxx/homebrew-tap ]]; then
+            echo "Refusing to modify unexpected TAP_DIR: '${TAP_DIR}'." >&2
+            exit 1
+          fi
+          rm -rf "$TAP_DIR"
+          mkdir -p "$TAP_DIR"
+          git -C "$TAP_DIR" init -q -b main
+          git -C "$TAP_DIR" remote add origin https://github.com/ifelseboyxx/homebrew-tap
+          git -C "$TAP_DIR" fetch -q --depth=1 "$GITHUB_WORKSPACE" HEAD
+          git -C "$TAP_DIR" checkout -q -B main FETCH_HEAD
+          EXPECTED_SHA="$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)"
+          STAGED_SHA="$(git -C "$TAP_DIR" rev-parse HEAD)"
+          if [ "$STAGED_SHA" != "$EXPECTED_SHA" ]; then
+            echo "Staged tap HEAD (${STAGED_SHA}) does not match workspace HEAD (${EXPECTED_SHA})." >&2
+            exit 1
+          fi
+          echo "STAGED_TAP_DIR=${TAP_DIR}" >> "$GITHUB_ENV"
+          echo "EXPECTED_SHA=${EXPECTED_SHA}" >> "$GITHUB_ENV"
+          if brew trust --help >/dev/null 2>&1; then
+            brew trust --tap ifelseboyxx/tap
+          fi
+
+          PACKAGE_FILES=("$TAP_DIR"/Formula/*.rb "$TAP_DIR"/Casks/*.rb)
+          if [ "${#PACKAGE_FILES[@]}" -eq 0 ]; then
+            echo "No Formula/*.rb or Casks/*.rb files found in tap." >&2
+            exit 1
+          fi
+          brew style "${PACKAGE_FILES[@]}"
+
+          for formula_file in "$TAP_DIR"/Formula/*.rb; do
+            name="$(basename "$formula_file" .rb)"
+            brew audit --strict "ifelseboyxx/tap/${name}"
+          done
+
+          if [ "${RUNNER_OS:-}" = "macOS" ]; then
+            for cask_file in "$TAP_DIR"/Casks/*.rb; do
+              token="$(basename "$cask_file" .rb)"
+              brew audit --strict --cask "ifelseboyxx/tap/${token}"
+            done
+          fi
+
+      - name: Install and test all formulae
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          STAGED_SHA="$(git -C "$STAGED_TAP_DIR" rev-parse HEAD)"
+          if [ "$STAGED_SHA" != "$EXPECTED_SHA" ]; then
+            echo "Staged tap HEAD (${STAGED_SHA}) drifted from workspace HEAD (${EXPECTED_SHA}) before install." >&2
+            exit 1
+          fi
+          if brew untrust --help >/dev/null 2>&1; then
+            brew untrust --tap ifelseboyxx/tap
+          fi
+          TRUST_HELP="$(brew trust --help 2>&1 || true)"
+          for formula_file in Formula/*.rb; do
+            name="$(basename "$formula_file" .rb)"
+            echo "::group::Install and test ifelseboyxx/tap/${name}"
+            brew install --verbose "ifelseboyxx/tap/${name}"
+            if [[ "$TRUST_HELP" == *"--json"* ]]; then
+              TRUSTED_TAPS="$(brew trust --tap --json=v1)"
+              if [[ "$TRUSTED_TAPS" == *'"ifelseboyxx/tap"'* ]]; then
+                echo "Expected single-formula auto-trust only, but entire tap ifelseboyxx/tap was trusted." >&2
+                exit 1
+              fi
+              TRUSTED_FORMULAE="$(brew trust --formula --json=v1)"
+              if [[ "$TRUSTED_FORMULAE" != *"\"ifelseboyxx/tap/${name}\""* ]]; then
+                echo "Expected formula ifelseboyxx/tap/${name} to be auto-trusted after install." >&2
+                exit 1
+              fi
+            fi
+            brew test "ifelseboyxx/tap/${name}"
+            echo "::endgroup::"
+          done
+          POST_SHA="$(git -C "$STAGED_TAP_DIR" rev-parse HEAD)"
+          if [ "$POST_SHA" != "$EXPECTED_SHA" ]; then
+            echo "Staged tap HEAD (${POST_SHA}) drifted from workspace HEAD (${EXPECTED_SHA}) during install." >&2
+            exit 1
+          fi
