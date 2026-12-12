@@ -13,6 +13,7 @@
 
 ```bash
 brew install ifelseboyxx/tap/agy-switch
+brew install ifelseboyxx/tap/gpt-switch
 ```
 
 升级与卸载：
@@ -20,6 +21,8 @@ brew install ifelseboyxx/tap/agy-switch
 ```bash
 brew upgrade agy-switch
 brew uninstall agy-switch
+brew upgrade gpt-switch
+brew uninstall gpt-switch
 ```
 
 ## 已收录软件（Formulae）
@@ -27,6 +30,7 @@ brew uninstall agy-switch
 | 名称 | 安装命令 | 上游仓库 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `agy-switch` | `brew install ifelseboyxx/tap/agy-switch` | [ifelseboyxx/agy-switch](https://github.com/ifelseboyxx/agy-switch) | 零联网、基于系统钥匙串的 Google Antigravity 多账号切换器 |
+| `gpt-switch` | `brew install ifelseboyxx/tap/gpt-switch` | [ifelseboyxx/gpt-switch](https://github.com/ifelseboyxx/gpt-switch) | 基于系统密钥库的 OpenAI Codex CLI 多账号切换器，零网络请求 |
 
 ## 本地校验
 

@@ -13,6 +13,7 @@ Install any formula with a single fully-qualified command (automatically taps `i
 
 ```bash
 brew install ifelseboyxx/tap/agy-switch
+brew install ifelseboyxx/tap/gpt-switch
 ```
 
 Upgrade or uninstall:
@@ -20,6 +21,8 @@ Upgrade or uninstall:
 ```bash
 brew upgrade agy-switch
 brew uninstall agy-switch
+brew upgrade gpt-switch
+brew uninstall gpt-switch
 ```
 
 ## Available Formulae
@@ -27,6 +30,7 @@ brew uninstall agy-switch
 | Formula | Install Command | Upstream Repository | Description |
 | :--- | :--- | :--- | :--- |
 | `agy-switch` | `brew install ifelseboyxx/tap/agy-switch` | [ifelseboyxx/agy-switch](https://github.com/ifelseboyxx/agy-switch) | Zero-network, OS-keyring-backed multi-account switcher for Google Antigravity |
+| `gpt-switch` | `brew install ifelseboyxx/tap/gpt-switch` | [ifelseboyxx/gpt-switch](https://github.com/ifelseboyxx/gpt-switch) | Zero-network, OS-keyring-backed multi-account switcher for OpenAI Codex CLI |
 
 ## Local Verification
 
