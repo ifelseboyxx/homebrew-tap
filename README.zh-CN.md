@@ -30,7 +30,7 @@ brew uninstall gpt-switch
 | 名称 | 安装命令 | 上游仓库 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `agy-switch` | `brew install ifelseboyxx/tap/agy-switch` | [ifelseboyxx/agy-switch](https://github.com/ifelseboyxx/agy-switch) | 零联网、基于系统钥匙串的 Google Antigravity 多账号切换器 |
-| `gpt-switch` | `brew install ifelseboyxx/tap/gpt-switch` | [ifelseboyxx/gpt-switch](https://github.com/ifelseboyxx/gpt-switch) | 基于系统密钥库的 OpenAI Codex CLI 多账号切换器，零网络请求 |
+| `gpt-switch` | `brew install ifelseboyxx/tap/gpt-switch` | [ifelseboyxx/gpt-switch](https://github.com/ifelseboyxx/gpt-switch) | 离线切换 Codex CLI 账号，按需联网查询额度 |
 
 ## 本地校验
 

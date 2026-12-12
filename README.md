@@ -30,7 +30,7 @@ brew uninstall gpt-switch
 | Formula | Install Command | Upstream Repository | Description |
 | :--- | :--- | :--- | :--- |
 | `agy-switch` | `brew install ifelseboyxx/tap/agy-switch` | [ifelseboyxx/agy-switch](https://github.com/ifelseboyxx/agy-switch) | Zero-network, OS-keyring-backed multi-account switcher for Google Antigravity |
-| `gpt-switch` | `brew install ifelseboyxx/tap/gpt-switch` | [ifelseboyxx/gpt-switch](https://github.com/ifelseboyxx/gpt-switch) | Zero-network, OS-keyring-backed multi-account switcher for OpenAI Codex CLI |
+| `gpt-switch` | `brew install ifelseboyxx/tap/gpt-switch` | [ifelseboyxx/gpt-switch](https://github.com/ifelseboyxx/gpt-switch) | Switch Codex CLI accounts offline and check quota on demand |
 
 ## Local Verification
 
