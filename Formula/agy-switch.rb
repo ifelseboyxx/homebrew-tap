@@ -1,9 +1,9 @@
 class AgySwitch < Formula
   desc "Zero-network, OS-keyring-backed multi-account switcher for Google Antigravity"
   homepage "https://github.com/ifelseboyxx/agy-switch"
-  url "https://github.com/ifelseboyxx/agy-switch/releases/download/v0.3.0/agy-switch.mjs",
+  url "https://github.com/ifelseboyxx/agy-switch/releases/download/v0.4.0/agy-switch.mjs",
       using: :nounzip
-  sha256 "0d29cf36a4d36ce53246a26dddf98b6ac26cda563d68583eba689628a19b02ee"
+  sha256 "4470edd933cbc949b1487f1440b37bbb0376c782d09ac720d74681506fd198f6"
   license "MIT"
 
   depends_on "node"
